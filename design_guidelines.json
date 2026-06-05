@@ -1,0 +1,92 @@
+{
+  "project": "G. DEVA ANTHONI VEHICLES - Workshop Management App",
+  "theme": "Light",
+  "archetype": "4 (Swiss & High-Contrast - Industrial Variation)",
+  "design_philosophy": "Functional clarity, high data density, print-ready, industrial reliability. Inspired by 'Control Room' patterns with functional colors, tight alignment, and strong typographical hierarchy.",
+  "typography": {
+    "primary_font": "IBM Plex Sans",
+    "secondary_font": "IBM Plex Mono",
+    "forbidden_fonts": ["Space Grotesk", "Inter", "Roboto", "Open Sans", "Lato"],
+    "scale": {
+      "h1": "text-3xl tracking-tight font-bold text-slate-900",
+      "h2": "text-2xl tracking-tight font-semibold text-slate-900",
+      "h3": "text-xl font-medium text-slate-900",
+      "kpi_value": "text-4xl font-bold tracking-tighter text-slate-900",
+      "body": "text-sm text-slate-700",
+      "labels": "text-xs font-semibold tracking-wide uppercase text-slate-500",
+      "tabular_data": "text-sm font-mono text-slate-800"
+    }
+  },
+  "colors": {
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "border": "#E2E8F0",
+    "text_primary": "#0F172A",
+    "text_secondary": "#64748B",
+    "brand_primary": "#EA580C",
+    "brand_secondary": "#1D4ED8",
+    "status": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "forbidden_colors": ["#1B93A4", "#9D4CDD", "#7351B7"]
+  },
+  "layout_and_spacing": {
+    "strategy": "The Control Room Grid (Mode B)",
+    "container_padding": "p-6",
+    "gap": "gap-4 md:gap-6",
+    "border_radius": "rounded-none md:rounded-sm",
+    "shadows": "shadow-none",
+    "borders": "border border-slate-200"
+  },
+  "components": {
+    "kpi_cards": {
+      "style": "Flat background, 1px subtle border, no shadow. Accentuated with a 4px left border strip in brand colors (orange or blue) to denote category. Tight internal padding.",
+      "hover_state": "Slight border color darken, no translation/lift."
+    },
+    "tables": {
+      "style": "Dense tabular layout. IBM Plex Mono for numeric columns (Bill No, Amounts, Phone Numbers). Clear alternating row colors (bg-slate-50/bg-white). Sticky headers.",
+      "interactions": "Hover states on rows: bg-slate-100."
+    },
+    "badges": {
+      "style": "Small, uppercase, font-bold, sharp corners (rounded-sm). Contextual colors based on status (Pending: Amber, Completed/Paid: Emerald)."
+    },
+    "buttons": {
+      "primary": "bg-orange-600 text-white rounded-sm hover:bg-orange-700 transition-colors",
+      "secondary": "bg-white text-slate-900 border border-slate-300 rounded-sm hover:bg-slate-50",
+      "ghost": "text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-sm"
+    },
+    "print_template": {
+      "style": "A4 proportion container, hidden sidebars/navs during @print. Stark black and white, high contrast, prominent logo space, clear grid for line items (services/parts). Minimal styling, strong structure."
+    }
+  },
+  "micro_interactions": {
+    "hover": "Explicit hover states on all interactive elements. Example: hover:bg-slate-100 hover:text-slate-900",
+    "focus": "High contrast focus rings: focus:ring-2 focus:ring-orange-500 focus:ring-offset-2",
+    "motion": "Minimal/None. Prefer instantaneous state changes for data-entry speed, or very fast (150ms) opacities."
+  },
+  "media": {
+    "login_background": {
+      "url": "https://images.pexels.com/photos/7019365/pexels-photo-7019365.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Mechanic in a dimly lit garage working on a semi-truck, capturing the essence of vehicle maintenance and repair. Use with a heavy Slate-900 overlay (bg-slate-900/80) to ensure login form readability."
+    },
+    "placeholders": {
+      "truck_1": "https://images.pexels.com/photos/20922619/pexels-photo-20922619.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "truck_2": "https://images.pexels.com/photos/35488173/pexels-photo-35488173.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    }
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure APCA standards or minimum WCAG AA. Text on buttons/badges must be explicitly set.",
+    "testing_attributes": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='login-submit-button', data-testid='new-bill-btn')."
+  },
+  "instructions_to_main_agent": [
+    "Install and use IBM Plex Sans (headings/body) and IBM Plex Mono (tables/numbers).",
+    "Ensure 'data-testid' is added to all interactive elements, forms, and key metric displays.",
+    "Do NOT use standard card shadows; use 1px solid borders for an industrial look.",
+    "Design the billing page to have an explicitly styled print mode (@media print) hiding navigation and showing a clean, high-contrast A4 layout.",
+    "Avoid generic Tailwind colors like purple or teal; stick to Slate, Orange, Blue, and contextual status colors.",
+    "Use Lucide React or Phosphor Icons for industrial iconography."
+  ]
+}
