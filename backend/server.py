@@ -259,12 +259,15 @@ async def list_attendance(date: Optional[str] = None, user: dict = Depends(get_c
 @api.post("/attendance")
 async def mark_attendance(body: AttendanceIn, user: dict = Depends(get_current_user)):
     # Upsert by (employee_id, date)
-    doc = body.model_dump()
-    doc["id"] = str(uuid.uuid4())
-    doc["created_at"] = now_iso()
+    insert_only = {
+        "id": str(uuid.uuid4()),
+        "employee_id": body.employee_id,
+        "date": body.date,
+        "created_at": now_iso(),
+    }
     await db.attendance.update_one(
         {"employee_id": body.employee_id, "date": body.date},
-        {"$set": {"status": body.status, "updated_at": now_iso()}, "$setOnInsert": doc},
+        {"$set": {"status": body.status, "updated_at": now_iso()}, "$setOnInsert": insert_only},
         upsert=True,
     )
     return await db.attendance.find_one(

@@ -28,6 +28,7 @@ export default function Attendance() {
 
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
   const mark = async (emp_id, status) => {

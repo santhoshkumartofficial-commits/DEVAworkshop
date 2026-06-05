@@ -23,6 +23,7 @@ export default function BillView() {
   const load = () => api.get(`/bills/${id}`).then((r) => setBill(r.data));
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   if (!bill) return <div className="text-slate-500">Loading...</div>;

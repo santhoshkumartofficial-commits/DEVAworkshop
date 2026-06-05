@@ -1,0 +1,43 @@
+{
+  "summary": "First-run end-to-end testing of G. DEVA ANTHONI VEHICLES app. Backend: 20/20 pytest tests pass after fixing one mongo conflict bug in /api/attendance upsert. Frontend: full sidebar navigation, login (admin + bad creds), dashboard stats, vehicles list, attendance mark/upsert, bill creation/view/payment, WhatsApp + Print buttons, reports tabs, logout, and toast errors all working.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/attendance (POST)", "issue": "FIXED — was returning 500 due to MongoDB conflict: both $set and $setOnInsert wrote 'status'. Refactored $setOnInsert to exclude fields present in $set."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard", "issues": ["Monthly Income shows ₹0 because seed bills are dated 9-14 days in the past (late May), which falls outside the current month (June) prefix filter. Consider seeding at least one bill with a date in the current month so the dashboard demonstrates non-zero income on first launch."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: adjust seed_demo_data() to place at least one bill (and one expense) within the current calendar month so Monthly Income on the dashboard is non-zero from day one.",
+    "Optional: add brute-force lockout / rate limiting on /api/auth/login (currently unlimited attempts)."
+  ],
+  "critical_code_review_comments": [
+    "server.py mark_attendance had a real bug — conflict between $set.status and $setOnInsert.status. Fixed in place by separating insert-only fields.",
+    "dashboard endpoint contains dead code (lines 194-199 are immediately overwritten by lines 201-203). Harmless but should be cleaned up.",
+    "CORS_ORIGINS='*' combined with allow_credentials=True is invalid per CORS spec; browsers ignore credentials with wildcard. Currently fine because frontend uses Bearer tokens (no cookies), but the combo is misleading.",
+    "No rate limiting / lockout on /api/auth/login.",
+    "server.py is 759 lines; consider splitting into routers (auth, employees, vehicles, bills, etc.) per the >700-line guideline.",
+    "Bill stock-decrement uses update_one by name — if two parts share a name or a name is misspelled the wrong row is updated; consider matching by part_id instead."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (mark_attendance upsert fix)",
+    "/app/backend/tests/backend_test.py (new)",
+    "/app/backend/tests/__init__.py (new)"
+  ],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "100% (all critical flows verified: login, nav x9, dashboard, vehicles list, attendance upsert, bills list+view+payment, whatsapp+print buttons present, reports, logout, bad-creds toast)"},
+  "test_credentials": "Admin admin@deva.workshop / admin@123 ; Staff staff@deva.workshop / staff@123 (seed_users on startup)",
+  "seed_data_creation": "Backend already seeds 5 employees, 4 vehicles, 6 spare parts, 4 complaints, 2 bills, 5 expenses on startup if employees collection is empty. No additional seeding required.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend bug in /api/attendance (mongo path conflict) has been fixed. All 20 pytest cases now pass. Frontend full happy-path verified through Playwright. Only outstanding observation: dashboard Monthly Income is ₹0 because seed bill dates fall outside the current month — adjust seeds if a non-zero number is desired on first load."
+}
