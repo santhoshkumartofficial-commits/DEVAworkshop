@@ -4,8 +4,10 @@ import api from "@/lib/api";
 import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Printer, MessageCircle, Plus } from "lucide-react";
+import { ArrowLeft, Printer, MessageCircle, Plus, FileDown } from "lucide-react";
 import { toast } from "sonner";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const WORKSHOP = {
   name: "G. DEVA ANTHONI VEHICLES",
@@ -87,6 +89,133 @@ export default function BillView() {
     window.open(url, "_blank");
   };
 
+  const downloadPDF = () => {
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+    const M = 40;
+
+    // Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text(WORKSHOP.name, M, 50);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(220, 105, 30);
+    doc.text(WORKSHOP.tagline.toUpperCase(), M, 65);
+    doc.setTextColor(80, 80, 80);
+    doc.text(WORKSHOP.address, M, 80);
+    doc.text(WORKSHOP.phone, M, 92);
+
+    // Bill meta (right)
+    doc.setTextColor(120, 120, 120);
+    doc.setFontSize(8);
+    doc.text("BILL", W - M, 50, { align: "right" });
+    doc.setTextColor(0, 0, 0);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text(bill.bill_number, W - M, 65, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(80, 80, 80);
+    doc.text(bill.date, W - M, 80, { align: "right" });
+    doc.text(`Status: ${bill.payment_status}`, W - M, 92, { align: "right" });
+
+    // Divider
+    doc.setDrawColor(20, 20, 20);
+    doc.setLineWidth(1.2);
+    doc.line(M, 105, W - M, 105);
+
+    // Customer / Vehicle
+    doc.setTextColor(120, 120, 120);
+    doc.setFontSize(8);
+    doc.text("CUSTOMER", M, 125);
+    doc.text("VEHICLE", W - M, 125, { align: "right" });
+    doc.setTextColor(0, 0, 0);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(bill.customer_name, M, 140);
+    doc.text(bill.vehicle_number, W - M, 140, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(80, 80, 80);
+    doc.text(bill.customer_phone || "", M, 153);
+
+    // Line items table
+    const rupee = (n) => `Rs. ${Number(n).toLocaleString("en-IN")}`;
+    const body = [];
+    bill.services.forEach((s) => {
+      body.push([s.name, "1", rupee(s.charge), rupee(s.charge)]);
+    });
+    bill.spare_parts.forEach((p) => {
+      body.push([
+        p.name,
+        String(p.qty),
+        rupee(p.price),
+        rupee(p.qty * p.price),
+      ]);
+    });
+    if (Number(bill.labour_charges) > 0) {
+      body.push(["Labour Charges", "1", rupee(bill.labour_charges), rupee(bill.labour_charges)]);
+    }
+
+    autoTable(doc, {
+      startY: 175,
+      head: [["Description", "Qty", "Rate", "Amount"]],
+      body,
+      theme: "plain",
+      styles: { fontSize: 10, cellPadding: 6 },
+      headStyles: {
+        fillColor: [15, 23, 42],
+        textColor: [255, 255, 255],
+        halign: "left",
+      },
+      columnStyles: {
+        1: { halign: "right" },
+        2: { halign: "right" },
+        3: { halign: "right" },
+      },
+      margin: { left: M, right: M },
+    });
+
+    let y = doc.lastAutoTable.finalY + 15;
+    const labelX = W - M - 140;
+    const valX = W - M;
+
+    doc.setFontSize(10);
+    doc.setTextColor(80, 80, 80);
+    doc.text("Total", labelX, y);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(12);
+    doc.text(rupee(bill.total_amount), valX, y, { align: "right" });
+
+    y += 18;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(5, 150, 105);
+    doc.text("Paid", labelX, y);
+    doc.text(rupee(bill.advance_amount), valX, y, { align: "right" });
+
+    y += 14;
+    doc.setTextColor(190, 40, 50);
+    doc.setFont("helvetica", "bold");
+    doc.text("Pending", labelX, y);
+    doc.text(rupee(bill.pending_amount), valX, y, { align: "right" });
+
+    // Footer
+    doc.setTextColor(150, 150, 150);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text(
+      "THANK YOU  ·  DRIVE SAFE",
+      W / 2,
+      doc.internal.pageSize.getHeight() - 30,
+      { align: "center" }
+    );
+
+    doc.save(`${bill.bill_number}.pdf`);
+  };
+
   return (
     <div data-testid="bill-view-page">
       <div className="flex items-center justify-between mb-4 no-print">
@@ -100,7 +229,15 @@ export default function BillView() {
             onClick={() => window.print()}
             data-testid="print-bill-btn"
           >
-            <Printer size={16} className="mr-2" /> Print / Save PDF
+            <Printer size={16} className="mr-2" /> Print
+          </Button>
+          <Button
+            variant="outline"
+            className="rounded-sm"
+            onClick={downloadPDF}
+            data-testid="download-pdf-btn"
+          >
+            <FileDown size={16} className="mr-2" /> Download PDF
           </Button>
           <Button
             className="rounded-sm bg-emerald-600 hover:bg-emerald-700"
